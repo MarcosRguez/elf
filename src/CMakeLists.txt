@@ -20,7 +20,7 @@ if(IXX)
 	target_link_libraries(${PROJECT_NAME} PRIVATE std)
 	target_compile_options(${PROJECT_NAME} PRIVATE
 		-fmax-errors=1
-		-fdiagnostics-parseable-fixits
+		# -fdiagnostics-parseable-fixits
 		-fdiagnostics-generate-patch
 		-fdiagnostics-show-template-tree
 		-fdiagnostics-text-art-charset=emoji

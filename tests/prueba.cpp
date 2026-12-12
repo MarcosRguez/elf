@@ -1,30 +1,5 @@
-#if __cpp_lib_modules >= 202207L
+#include <cstdlib>
 import std;
-#else
-	#ifdef __has_include
-		#if __has_include(<cstdlib>)
-			#include <cstdlib>
-		#endif
-		#if __has_include(<exception>)
-			#include <exception>
-		#endif
-		#if __has_include(<iostream>)
-			#include <iostream>
-		#endif
-		#if __has_include(<locale>)
-			#include <locale>
-		#endif
-		#if __has_include(<ranges>)
-			#include <ranges>
-		#endif
-		#if __has_include(<string_view>)
-			#include <string_view>
-		#endif
-		#if __has_include(<vector>)
-			#include <vector>
-		#endif
-	#endif
-#endif
 import elf;
 /**
  * @brief Punto de entrada
@@ -53,6 +28,7 @@ constexpr
 		&
 #endif
 				args) {
+	std::filesystem::current_path(CMAKE_SOURCE_DIR);
 }
 /**
  * @brief Punto de entrada
