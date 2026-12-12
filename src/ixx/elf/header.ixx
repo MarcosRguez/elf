@@ -1,6 +1,7 @@
 module;
 export module elf:header;
 import std;
+import utils;
 import :alias;
 using namespace std::literals;
 export {
@@ -41,7 +42,7 @@ enum struct IdentificationIndexes : std::size_t {
 	EI_NIDENT = 16,
 };
 struct Elf32_Ehdr {
-	unsigned char e_ident[std::to_underlying(IdentificationIndexes::EI_NIDENT)]; // figura 1-4
+	std::array<unsigned char, std::to_underlying(IdentificationIndexes::EI_NIDENT)> e_ident{}; // figura 1-4
 	ObjectFileType e_type{};
 	Machine e_machine{};
 	Version e_version{};
@@ -56,11 +57,18 @@ struct Elf32_Ehdr {
 	Elf32_Half e_shnum{};
 	Elf32_Half e_shstrndx{};
 };
+#define asignar(x, y) x = to_single<std::remove_cvref_t<decltype(x)>>(y)
 #if __has_cpp_attribute(nodiscard)
 [[nodiscard]]
 #endif
 constexpr auto leerHeader(const std::span<const std::byte>& in) -> Elf32_Ehdr {
-	Elf32_Ehdr resultado;
-	return resultado;
+	// Elf32_Ehdr resultado;
+	// resultado.e_ident = to_array<unsigned char>(in.subspan<0uz, std::to_underlying(IdentificationIndexes::EI_NIDENT)>());
+	// // asignar(resultado.e_ident, in.subspan(0uz, std::to_underlying(IdentificationIndexes::EI_NIDENT)));
+	// // asignar(resultado.e_ident, (in.subspan<0uz, std::to_underlying(IdentificationIndexes::EI_NIDENT)>()));
+	// asignar(resultado.e_machine, (in.subspan<std::to_underlying(IdentificationIndexes::EI_NIDENT), sizeof(resultado.e_machine)>()));
+	// resultado = *reinterpret_cast<const Elf32_Ehdr*>(in.data());
+	// return resultado;
+	return *reinterpret_cast<const Elf32_Ehdr*>(in.data());
 }
 }

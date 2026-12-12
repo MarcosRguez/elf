@@ -1,6 +1,7 @@
 #include <cstdlib>
 import std;
 import elf;
+import utils;
 /**
  * @brief Punto de entrada
  * @param[in] args Argumentos
@@ -29,9 +30,11 @@ constexpr
 #endif
 				args) {
 	std::filesystem::current_path(CMAKE_SOURCE_DIR);
+	const auto fichero{CargarFichero<std::vector<std::byte>>("build/libstd.so")};
+	const auto elfh{leerHeader(fichero)};
 }
 /**
- * @brief Punto de entrada
+ * @brief Punto de entradaninja -C build -t query src/CMakeFiles/elf.dir/elf-header.gcm
  * @param[in] argc Nº de argumentos
  * @param[in] argv Argumentos
  * @return Código de salida
