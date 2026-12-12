@@ -61,6 +61,11 @@ Language: Cpp
 LineEnding: LF
 MaxEmptyLinesToKeep: 0
 NamespaceIndentation: None
+NumericLiteralCase:
+  ExponentLetter: Lower
+  HexDigit: Upper
+  Prefix: Lower
+  Suffix: Lower
 PPIndentWidth: -1
 # PackArguments: UseBreakAfter
 PackConstructorInitializers: Never

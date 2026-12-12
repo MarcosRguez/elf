@@ -31,13 +31,13 @@ template <typename T>
 #endif
 auto CargarFichero(
 	const
-#if __cpp_lib_filesystem >= 201703L
+#if __cpp_lib_filesystem >= 201703l
 	std::filesystem::path
 #else
 	std::string
 #endif
 		& ruta) -> T {
-#if __cpp_lib_logical_traits >= 201510L
+#if __cpp_lib_logical_traits >= 201510l
 	static_assert(std::disjunction_v<std::is_same<T, std::string>, is_specialization<T, std::vector>>);
 #endif
 	T resultado;
@@ -49,7 +49,7 @@ auto CargarFichero(
 	file.seekg(std::fstream::beg);
 	file.read(
 		reinterpret_cast<char*>(
-#if __cplusplus >= 201703L
+#if __cplusplus >= 201703l
 			resultado.data()
 #else
 			const_cast<char*>(resultado.data())
@@ -61,7 +61,7 @@ auto CargarFichero(
 template <typename T, std::size_t N>
 constexpr auto contains(const std::array<T, N>& contenedor, const T& valor) noexcept -> bool {
 	return
-#if __cpp_lib_ranges >= 201911L
+#if __cpp_lib_ranges >= 201911l
 		std::ranges::find(contenedor, valor)
 #else
 		std::find(contenedor.cbegin(), contenedor.cend(), valor)
@@ -71,7 +71,7 @@ constexpr auto contains(const std::array<T, N>& contenedor, const T& valor) noex
 template <typename T>
 constexpr auto contains(const std::vector<T>& contenedor, const T& valor) noexcept -> bool {
 	return
-#if __cpp_lib_ranges >= 201911L
+#if __cpp_lib_ranges >= 201911l
 		std::ranges::find(contenedor, valor)
 #else
 		std::find(contenedor.cbegin(), contenedor.cend(), valor)
@@ -81,7 +81,7 @@ constexpr auto contains(const std::vector<T>& contenedor, const T& valor) noexce
 template <typename T>
 constexpr auto contains(const std::deque<T>& contenedor, const T& valor) noexcept -> bool {
 	return
-#if __cpp_lib_ranges >= 201911L
+#if __cpp_lib_ranges >= 201911l
 		std::ranges::find(contenedor, valor)
 #else
 		std::find(contenedor.cbegin(), contenedor.cend(), valor)
@@ -91,7 +91,7 @@ constexpr auto contains(const std::deque<T>& contenedor, const T& valor) noexcep
 template <typename T>
 constexpr auto contains(const std::forward_list<T>& contenedor, const T& valor) noexcept -> bool {
 	return
-#if __cpp_lib_ranges >= 201911L
+#if __cpp_lib_ranges >= 201911l
 		std::ranges::find(contenedor, valor)
 #else
 		std::find(contenedor.cbegin(), contenedor.cend(), valor)
@@ -101,7 +101,7 @@ constexpr auto contains(const std::forward_list<T>& contenedor, const T& valor) 
 template <typename T>
 constexpr auto contains(const std::list<T>& contenedor, const T& valor) noexcept -> bool {
 	return
-#if __cpp_lib_ranges >= 201911L
+#if __cpp_lib_ranges >= 201911l
 		std::ranges::find(contenedor, valor)
 #else
 		std::find(contenedor.cbegin(), contenedor.cend(), valor)
@@ -118,7 +118,7 @@ template <typename T>
 [[nodiscard]]
 #endif
 constexpr auto size_bytes(const std::vector<T>&) noexcept -> std::size_t;
-#if __cpp_lib_inplace_vector >= 202406L
+#if __cpp_lib_inplace_vector >= 202406l
 template <typename T, std::size_t N>
 	#if __has_cpp_attribute(nodiscard)
 [[nodiscard]]
@@ -140,7 +140,7 @@ template <typename T>
 [[nodiscard]]
 #endif
 constexpr auto size_bytes(const std::list<T>&) noexcept -> std::size_t;
-#if __cplusplus >= 202002L
+#if __cplusplus >= 202002l
 template <typename L, typename R>
 	#if __has_cpp_attribute(nodiscard)
 [[nodiscard]]
