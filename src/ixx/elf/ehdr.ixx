@@ -70,6 +70,27 @@ constexpr void verificar(const E_IDENT& elfo) {
 #if __has_cpp_attribute(nodiscard)
 [[nodiscard]]
 #endif
+constexpr auto serializar(const E_IDENT& elfo) -> std::vector<std::byte> {
+	std::vector<std::byte> resultado;
+	resultado.reserve(std::to_underlying(IdentificationIndexes::EI_NIDENT));
+	resultado.append_range(std::as_bytes(std::span{elfo.ei_mag}));
+	assert(resultado.size() == std::to_underlying(IdentificationIndexes::EI_CLASS));
+	resultado.append_range(std::as_bytes(std::span{&unmove(static_cast<std::byte>(elfo.ei_class)), 1uz}));
+	assert(resultado.size() == std::to_underlying(IdentificationIndexes::EI_DATA));
+	resultado.append_range(std::as_bytes(std::span{&unmove(static_cast<std::byte>(elfo.ei_data)), 1uz}));
+	assert(resultado.size() == std::to_underlying(IdentificationIndexes::EI_VERSION));
+	resultado.append_range(std::as_bytes(std::span{&unmove(static_cast<std::byte>(elfo.ei_version)), 1uz}));
+	assert(resultado.size() == std::to_underlying(IdentificationIndexes::EI_PAD));
+	resultado.append_range(std::views::repeat(
+		std::byte{},
+		std::to_underlying(IdentificationIndexes::EI_NIDENT) -
+			std::to_underlying(IdentificationIndexes::EI_PAD)));
+	assert(resultado.size() == std::to_underlying(IdentificationIndexes::EI_NIDENT));
+	return resultado;
+}
+#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+#endif
 constexpr auto leerEIdent(const std::span<const std::byte>& in) -> E_IDENT {
 	E_IDENT resultado;
 	asignar(resultado.ei_mag[0uz], (in.subspan<std::to_underlying(IdentificationIndexes::EI_MAG0), 1uz>()));

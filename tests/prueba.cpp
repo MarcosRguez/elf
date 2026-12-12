@@ -31,7 +31,7 @@ constexpr
 				args) {
 	std::filesystem::current_path(CMAKE_SOURCE_DIR);
 	const auto fichero{CargarFichero<std::vector<std::byte>>("build/libstd.so")};
-	const auto elfh{leerEhdr(fichero)};
+	const auto elfh{serializar(leerEhdr(fichero).e_ident)};
 }
 /**
  * @brief Punto de entradaninja -C build -t query src/CMakeFiles/elf.dir/elf-header.gcm
