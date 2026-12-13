@@ -5,60 +5,14 @@ import std;
 import utils;
 import :alias;
 import :endian;
+import :enums;
 using namespace std::literals;
 export {
 #define asignar(x, y) x = to_single<std::remove_cvref_t<decltype(x)>>(y)
-enum struct E_TYPE {
-	ET_NONE = 0,				// No file type
-	ET_REL = 1,					// Relocatable file
-	ET_EXEC = 2,				// Executable file
-	ET_DYN = 3,					// Shared object file
-	ET_CORE = 4,				// Core file
-	ET_LOOS = 0xFE00,		// Operating system-specific
-	ET_HIOS = 0xFEFF,		// Operating system-specific
-	ET_LOPROC = 0xFF00, // Processor-specific
-	ET_HIPROC = 0xFFFF	// Processor-specific
-};
-enum struct E_MACHINE {
-	ET_NONE = 0,				// No machine
-	EM_M32 = 1,					// AT&T WE 32100
-	EM_SPARC = 2,				// SPARC
-	EM_386 = 3,					// Intel Architecture
-	EM_68K = 4,					// Motorola 68000
-	EM_88K = 5,					// Motorola 88000
-	EM_860 = 7,					// Intel 80860
-	EM_MIPS = 8,				// MIPS RS3000 Big-Endian
-	EM_MIPS_RS4_BE = 10 // MIPS RS4000 Big-Endian
-											// RESERVED //Reserved for future use
-};
-enum struct E_VERSION {
-	EV_NONE = 0,	 // Invalid version
-	EV_CURRENT = 1 // Current version
-};
-enum struct IdentificationIndexes : std::size_t {
-	EI_MAG0 = 0,
-	EI_MAG1 = 1,
-	EI_MAG2 = 2,
-	EI_MAG3 = 3,
-	EI_CLASS = 4,
-	EI_DATA = 5,
-	EI_VERSION = 6,
-	EI_OSABI = 7,
-	EI_ABIVERSION = 8,
-	EI_PAD = 9,
-	EI_NIDENT = 16,
-};
-enum struct EI_CLASS : std::uint8_t {
-	ELFCLASSNONE = 0, // Invalid class
-	ELFCLASS32 = 1,		// 32-bit objects
-	ELFCLASS64 = 2		// 64-bit objects
-};
-enum struct EI_DATA : std::uint8_t {
-	ELFDATANONE = 0, // Invalid data encoding
-	ELFDATA2LSB = 1, // See below
-	ELFDATA2MSB = 2	 // See below
-};
 template <typename T>
+#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+#endif
 constexpr auto elftoh(const T& n, const EI_DATA& endian) -> T {
 	switch (endian) {
 		case EI_DATA::ELFDATANONE: throw std::runtime_error{"mal"};
@@ -68,6 +22,9 @@ constexpr auto elftoh(const T& n, const EI_DATA& endian) -> T {
 	}
 }
 template <typename T>
+#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+#endif
 constexpr auto htoelf(const T& n, const EI_DATA& endian) -> T {
 	switch (endian) {
 		case EI_DATA::ELFDATANONE: throw std::runtime_error{"mal"};
@@ -148,22 +105,6 @@ struct Elf32_Ehdr {
 	Elf32_Half e_shnum{};
 	Elf32_Half e_shstrndx{};
 };
-struct Elf64_Ehdr {
-	E_IDENT e_ident;
-	E_TYPE e_type{};
-	E_MACHINE e_machine{};
-	E_VERSION e_version{};
-	Elf64_Addr e_entry{};
-	Elf64_Off e_phoff{};
-	Elf64_Off e_shoff{};
-	Elf64_Word e_flags{};
-	Elf64_Half e_ehsize{};
-	Elf64_Half e_phentsize{};
-	Elf64_Half e_phnum{};
-	Elf64_Half e_shentsize{};
-	Elf64_Half e_shnum{};
-	Elf64_Half e_shstrndx{};
-};
 constexpr void verificar(const Elf32_Ehdr& elfo) {
 	verificar(elfo.e_ident);
 }
@@ -191,24 +132,78 @@ constexpr auto serializar(const Elf32_Ehdr& elfo) -> std::vector<std::byte> {
 	assert(resultado.size() == Elf32_Ehdr::serialSize);
 	return resultado;
 }
-#define asignar_byteswap(x, y)                                              \
-	x = static_cast<std::remove_cvref_t<decltype(x)>>(elftoh(                 \
-		to_single<std::underlying_type_t<std::remove_cvref_t<decltype(x)>>>(y), \
-		resultado.e_ident.ei_data))
+struct Elf64_Ehdr {
+	static constexpr std::size_t serialSize{std::to_underlying(IdentificationIndexes::EI_NIDENT) + 48uz}; // bytes
+	E_IDENT e_ident;
+	E_TYPE e_type{};
+	E_MACHINE e_machine{};
+	E_VERSION e_version{};
+	Elf64_Addr e_entry{};
+	Elf64_Off e_phoff{};
+	Elf64_Off e_shoff{};
+	Elf64_Word e_flags{};
+	Elf64_Half e_ehsize{};
+	Elf64_Half e_phentsize{};
+	Elf64_Half e_phnum{};
+	Elf64_Half e_shentsize{};
+	Elf64_Half e_shnum{};
+	Elf64_Half e_shstrndx{};
+};
+constexpr void verificar(const Elf64_Ehdr& elfo) {
+	verificar(elfo.e_ident);
+}
 #if __has_cpp_attribute(nodiscard)
 [[nodiscard]]
 #endif
-constexpr auto leerEhdr(const std::span<const std::byte>& in) -> Elf32_Ehdr {// ¿variant?
-	Elf32_Ehdr resultado;
+constexpr auto serializar(const Elf64_Ehdr& elfo) -> std::vector<std::byte> {
+	std::vector<std::byte> resultado;
+	resultado.reserve(Elf64_Ehdr::serialSize);
+	resultado.append_range(serializar(elfo.e_ident));
+	// assert(resultado.size() == std::to_underlying(IdentificationIndexes::EI_NIDENT));
+	resultado.append_range(std::as_bytes(std::span{&unmove(htoelf(static_cast<Elf64_Half>(elfo.e_type), elfo.e_ident.ei_data)), 1uz}));
+	resultado.append_range(std::as_bytes(std::span{&unmove(htoelf(static_cast<Elf64_Half>(elfo.e_machine), elfo.e_ident.ei_data)), 1uz}));
+	resultado.append_range(std::as_bytes(std::span{&unmove(htoelf(static_cast<Elf64_Word>(elfo.e_version), elfo.e_ident.ei_data)), 1uz}));
+	resultado.append_range(std::as_bytes(std::span{&unmove(htoelf(static_cast<Elf64_Addr>(elfo.e_entry), elfo.e_ident.ei_data)), 1uz}));
+	resultado.append_range(std::as_bytes(std::span{&unmove(htoelf(static_cast<Elf64_Off>(elfo.e_phoff), elfo.e_ident.ei_data)), 1uz}));
+	resultado.append_range(std::as_bytes(std::span{&unmove(htoelf(static_cast<Elf64_Off>(elfo.e_shoff), elfo.e_ident.ei_data)), 1uz}));
+	resultado.append_range(std::as_bytes(std::span{&unmove(htoelf(static_cast<Elf64_Word>(elfo.e_flags), elfo.e_ident.ei_data)), 1uz}));
+	resultado.append_range(std::as_bytes(std::span{&unmove(htoelf(static_cast<Elf64_Half>(elfo.e_ehsize), elfo.e_ident.ei_data)), 1uz}));
+	resultado.append_range(std::as_bytes(std::span{&unmove(htoelf(static_cast<Elf64_Half>(elfo.e_phentsize), elfo.e_ident.ei_data)), 1uz}));
+	resultado.append_range(std::as_bytes(std::span{&unmove(htoelf(static_cast<Elf64_Half>(elfo.e_phnum), elfo.e_ident.ei_data)), 1uz}));
+	resultado.append_range(std::as_bytes(std::span{&unmove(htoelf(static_cast<Elf64_Half>(elfo.e_shentsize), elfo.e_ident.ei_data)), 1uz}));
+	resultado.append_range(std::as_bytes(std::span{&unmove(htoelf(static_cast<Elf64_Half>(elfo.e_shnum), elfo.e_ident.ei_data)), 1uz}));
+	resultado.append_range(std::as_bytes(std::span{&unmove(htoelf(static_cast<Elf64_Half>(elfo.e_shstrndx), elfo.e_ident.ei_data)), 1uz}));
+	assert(resultado.size() == Elf64_Ehdr::serialSize);
+	return resultado;
+}
+// #define asignar_byteswap(x, y)                                              \
+// 	x = static_cast<std::remove_cvref_t<decltype(x)>>(elftoh(                 \
+// 		to_single<std::underlying_type_t<std::remove_cvref_t<decltype(x)>>>(y), \
+// 		resultado.e_ident.ei_data))
+#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+#endif
+constexpr auto leerEhdr(const std::span<const std::byte>& in) -> std::variant<Elf32_Ehdr, Elf64_Ehdr> {
+	std::variant<Elf32_Ehdr, Elf64_Ehdr> resultado;
 	const auto offset{0uz}; // incremental
-	resultado.e_ident = leerEIdent(in.subspan<offset, std::to_underlying(IdentificationIndexes::EI_NIDENT)>());
-	// resultado.e_type = static_cast<std::remove_cvref_t<decltype(resultado.e_type)>>(elftoh(
-	// 	to_single<std::underlying_type_t<std::remove_cvref_t<decltype(resultado.e_type)>>>(
-	// 		in.subspan<
-	// 			std::to_underlying(IdentificationIndexes::EI_NIDENT),
-	// 			sizeof(resultado.e_type)>()),
-	// 	resultado.e_ident.ei_data));
-	asignar_byteswap(resultado.e_type, (in.subspan<std::to_underlying(IdentificationIndexes::EI_NIDENT), sizeof(resultado.e_type)>()));
+	const auto e_ident{leerEIdent(in.subspan<offset, std::to_underlying(IdentificationIndexes::EI_NIDENT)>())};
+	switch (e_ident.ei_class) {
+		case EI_CLASS::ELFCLASSNONE: throw std::runtime_error{"mal"};
+		case EI_CLASS::ELFCLASS32:
+			resultado = Elf32_Ehdr{};
+			break;
+		case EI_CLASS::ELFCLASS64:
+			resultado = Elf64_Ehdr{};
+			break;
+		default: throw std::runtime_error{"mal"};
+	}
+	// 	// resultado.e_type = static_cast<std::remove_cvref_t<decltype(resultado.e_type)>>(elftoh(
+	// 	// 	to_single<std::underlying_type_t<std::remove_cvref_t<decltype(resultado.e_type)>>>(
+	// 	// 		in.subspan<
+	// 	// 			std::to_underlying(IdentificationIndexes::EI_NIDENT),
+	// 	// 			sizeof(resultado.e_type)>()),
+	// 	// 	resultado.e_ident.ei_data));
+	// 	asignar_byteswap(resultado.e_type, (in.subspan<std::to_underlying(IdentificationIndexes::EI_NIDENT), sizeof(resultado.e_type)>()));
 	return resultado;
 }
 }

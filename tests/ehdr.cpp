@@ -14,3 +14,9 @@ TEST_CASE("e_ident") {
 	CHECK_NOTHROW(verificar(cosa));
 	CHECK(to_vector<decltype(ident)::value_type>(ident) == serializar(cosa));
 }
+TEST_CASE("ehdr") {
+	const auto fichero{CargarFichero<std::vector<std::byte>>("build/libstd.so")};
+	const auto cosa{leerEhdr(fichero)};
+	CHECK_NOTHROW(cosa.visit([](const auto& elfo) { verificar(elfo); }));
+	// CHECK(to_vector<decltype(ident)::value_type>(ident) == serializar(cosa));
+}
