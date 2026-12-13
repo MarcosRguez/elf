@@ -18,5 +18,7 @@ TEST_CASE("ehdr") {
 	const auto fichero{CargarFichero<std::vector<std::byte>>("build/libstd.so")};
 	const auto cosa{leerEhdr(fichero)};
 	CHECK_NOTHROW(cosa.visit([](const auto& elfo) { verificar(elfo); }));
-	// CHECK(to_vector<decltype(ident)::value_type>(ident) == serializar(cosa));
+	CHECK(
+		to_vector<decltype(fichero)::value_type>(std::span{fichero.data(), cosa.visit([](const auto& a) { return a.e_ehsize; })}) ==
+		cosa.visit([](const auto& a) { return serializar(a); }));
 }

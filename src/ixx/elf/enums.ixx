@@ -16,16 +16,17 @@ enum struct E_TYPE {
 	ET_HIPROC = 0xFFFF	// Processor-specific
 };
 enum struct E_MACHINE {
-	ET_NONE = 0,				// No machine
-	EM_M32 = 1,					// AT&T WE 32100
-	EM_SPARC = 2,				// SPARC
-	EM_386 = 3,					// Intel Architecture
-	EM_68K = 4,					// Motorola 68000
-	EM_88K = 5,					// Motorola 88000
-	EM_860 = 7,					// Intel 80860
-	EM_MIPS = 8,				// MIPS RS3000 Big-Endian
-	EM_MIPS_RS4_BE = 10 // MIPS RS4000 Big-Endian
-											// RESERVED //Reserved for future use
+	ET_NONE = 0,				 // No machine
+	EM_M32 = 1,					 // AT&T WE 32100
+	EM_SPARC = 2,				 // SPARC
+	EM_386 = 3,					 // Intel Architecture
+	EM_68K = 4,					 // Motorola 68000
+	EM_88K = 5,					 // Motorola 88000
+	EM_860 = 7,					 // Intel 80860
+	EM_MIPS = 8,				 // MIPS RS3000 Big-Endian
+	EM_MIPS_RS4_BE = 10, // MIPS RS4000 Big-Endian
+	EM_X86_64 = 62			 // AMD x86-64 architecture
+											 //  RESERVED //Reserved for future use
 };
 enum struct E_VERSION {
 	EV_NONE = 0,	 // Invalid version
@@ -59,8 +60,11 @@ enum struct SpecialSectionIndexes {
 	SHN_LORESERVE = 0xFF00,
 	SHN_LOPROC = 0xFF00,
 	SHN_HIPROC = 0xFF1F,
+	SHN_LOOS = 0xFF20,
+	SHN_HIOS = 0xFF3F,
 	SHN_ABS = 0xFFF1,
 	SHN_COMMON = 0xFFF2,
+	SHN_XINDEX = 0xFFFF,
 	SHN_HIRESERVE = 0xFFFF
 };
 enum struct SH_TYPE : Elf32_Word {
@@ -89,6 +93,9 @@ enum struct P_TYPE {
 	PT_NOTE = 4,
 	PT_SHLIB = 5,
 	PT_PHDR = 6,
+	PT_TLS = 7,
+	PT_LOOS = 0x60000000,
+	PT_HIOS = 0x6FFFFFFF,
 	PT_LOPROC = 0x70000000,
 	PT_HIPROC = 0x7FFFFFFF
 };

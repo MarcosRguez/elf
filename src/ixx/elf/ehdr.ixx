@@ -211,7 +211,7 @@ constexpr auto leerEhdr(const std::span<const std::byte>& in) -> std::variant<El
 	switch (e_ident.ei_class) {
 		case EI_CLASS::ELFCLASSNONE: throw std::runtime_error{"mal"};
 		case EI_CLASS::ELFCLASS32:
-			return Elf32_Ehdr{
+			resultado = Elf32_Ehdr{
 				.e_ident{e_ident},
 				init32_enum(e_type, Elf32_Half),
 				init32_enum(e_machine, Elf32_Half),
@@ -226,8 +226,9 @@ constexpr auto leerEhdr(const std::span<const std::byte>& in) -> std::variant<El
 				init32(e_shentsize),
 				init32(e_shnum),
 				init32(e_shstrndx)};
+			break;
 		case EI_CLASS::ELFCLASS64:
-			return Elf64_Ehdr{
+			resultado = Elf64_Ehdr{
 				.e_ident{e_ident},
 				init64_enum(e_type, Elf32_Half),
 				init64_enum(e_machine, Elf32_Half),
@@ -242,7 +243,10 @@ constexpr auto leerEhdr(const std::span<const std::byte>& in) -> std::variant<El
 				init64(e_shentsize),
 				init64(e_shnum),
 				init64(e_shstrndx)};
+			break;
 		default: throw std::runtime_error{"mal"};
 	}
+	if (resultado.visit([&offset](const auto& elfo) { return offset != elfo.e_ehsize; })) { throw std::runtime_error{"mal"}; }
+	return resultado;
 }
 }
