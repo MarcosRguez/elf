@@ -550,12 +550,22 @@ constexpr auto plasmarControl(const char& c) -> std::string {
 		default: return std::string{&c, 1uz};
 	}
 }
-template <typename D, typename T, std::size_t N>
+template <typename D, typename T, std::size_t EXTENT>
+requires(EXTENT != std::dynamic_extent)
 #if __has_cpp_attribute(nodiscard)
 [[nodiscard]]
 #endif
-constexpr auto to_single(const std::span<const T, N>& in) -> D {
-	// static_assert(sizeof(T) * N == sizeof(D));
+constexpr auto to_single(const std::span<const T, EXTENT>& in) -> D {
+	static_assert(sizeof(T) * EXTENT == sizeof(D));
+	return std::span{reinterpret_cast<const D*>(in.data()), in.size()}.at(0);
+}
+template <typename D, typename T, std::size_t EXTENT>
+requires(EXTENT == std::dynamic_extent)
+#if __has_cpp_attribute(nodiscard)
+[[nodiscard]]
+#endif
+constexpr auto to_single(const std::span<const T, EXTENT>& in) -> D {
+	assert(sizeof(T) * in.size() == sizeof(D));
 	return std::span{reinterpret_cast<const D*>(in.data()), in.size()}.at(0);
 }
 template <typename D, typename T, std::size_t EXTENT>
