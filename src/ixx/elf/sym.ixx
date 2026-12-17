@@ -12,7 +12,12 @@ struct Elf32_Sym {
 	unsigned char st_other{};
 	Elf32_Half st_shndx{};
 };
-#define ELF32_ST_BIND(i)		((i) >> 4)
-#define ELF32_ST_TYPE(i)		((i) & 0xF)
-#define ELF32_ST_INFO(b, t) (((b) << 4) + ((t) & 0xF))
+struct Elf64_Sym {
+	Elf64_Word st_name{};
+	unsigned char st_info{};
+	unsigned char st_other{};
+	Elf64_Half st_shndx{};
+	Elf64_Addr st_value{};
+	Elf64_Xword st_size{};
+};
 }

@@ -92,9 +92,9 @@ constexpr auto leerEIdent(const std::span<const std::byte>& in) -> E_IDENT {
 struct Elf32_Ehdr {
 	static constexpr std::size_t serialSize{std::to_underlying(IdentificationIndexes::EI_NIDENT) + 36uz}; // bytes
 	E_IDENT e_ident;
-	E_TYPE e_type{};
-	E_MACHINE e_machine{};
-	E_VERSION e_version{};
+	E_TYPE e_type{};			 // Elf64_Half
+	E_MACHINE e_machine{}; // Elf64_Half
+	E_VERSION e_version{}; // Elf64_Word
 	Elf32_Addr e_entry{};
 	Elf32_Off e_phoff{};
 	Elf32_Off e_shoff{};

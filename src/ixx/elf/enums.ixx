@@ -1,3 +1,7 @@
+/**
+ * @brief
+ * No debemos fijar los tipos subyacentes para satisfacer la abi, en vez de eso convertiremos los valores y especificaremos el tipo subyacente sólo cuando los valores se salgan de rango
+ */
 module;
 export module elf:enums;
 import std;
@@ -105,5 +109,55 @@ enum struct P_TYPE {
 	PT_HIOS = 0x6FFFFFFF,
 	PT_LOPROC = 0x70000000,
 	PT_HIPROC = 0x7FFFFFFF
+};
+enum struct P_FLAGS : std::uint32_t {
+	PF_X = 0x1,							 // Execute
+	PF_W = 0x2,							 // Write
+	PF_R = 0x4,							 // Read
+	PF_MASKOS = 0x0FF00000,	 // Unspecified
+	PF_MASKPROC = 0xF0000000 // Unspecified
+};
+enum struct SHF : std::uint32_t {
+	SHF_WRITE = 0x1,
+	SHF_ALLOC = 0x2,
+	SHF_EXECINSTR = 0x4,
+	SHF_MERGE = 0x10,
+	SHF_STRINGS = 0x20,
+	SHF_INFO_LINK = 0x40,
+	SHF_LINK_ORDER = 0x80,
+	SHF_OS_NONCONFORMING = 0x100,
+	SHF_GROUP = 0x200,
+	SHF_TLS = 0x400,
+	SHF_COMPRESSED = 0x800,
+	SHF_MASKOS = 0x0FF00000,
+	SHF_MASKPROC = 0xF0000000
+};
+enum struct SymbolBinding {
+	STB_LOCAL = 0,
+	STB_GLOBAL = 1,
+	STB_WEAK = 2,
+	STB_LOOS = 10,
+	STB_HIOS = 12,
+	STB_LOPROC = 13,
+	STB_HIPROC = 15
+};
+enum struct SymbolType {
+	STT_NOTYPE = 0,
+	STT_OBJECT = 1,
+	STT_FUNC = 2,
+	STT_SECTION = 3,
+	STT_FILE = 4,
+	STT_COMMON = 5,
+	STT_TLS = 6,
+	STT_LOOS = 10,
+	STT_HIOS = 12,
+	STT_LOPROC = 13,
+	STT_HIPROC = 15
+};
+enum struct SymbolVisibility {
+	STV_DEFAULT = 0,
+	STV_INTERNAL = 1,
+	STV_HIDDEN = 2,
+	STV_PROTECTED = 3
 };
 }

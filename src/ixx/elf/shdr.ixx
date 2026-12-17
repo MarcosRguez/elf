@@ -9,7 +9,7 @@ export {
 struct Elf32_Shdr {
 	Elf32_Word sh_name{};
 	SH_TYPE sh_type{}; // Elf32_Word
-	Elf32_Word sh_flags{};
+	SHF sh_flags{};		 // Elf32_Word
 	Elf32_Addr sh_addr{};
 	Elf32_Off sh_offset{};
 	Elf32_Word sh_size{};
@@ -37,7 +37,7 @@ constexpr auto leerShdr32(const std::span<const std::byte>& in) -> Elf32_Shdr {
 struct Elf64_Shdr {
 	Elf64_Word sh_name{};
 	SH_TYPE sh_type{}; // Elf64_Word
-	Elf64_Xword sh_flags{};
+	SHF sh_flags{};		 // Elf64_Xword
 	Elf64_Addr sh_addr{};
 	Elf64_Off sh_offset{};
 	Elf64_Xword sh_size{};
@@ -62,7 +62,7 @@ constexpr auto leerShdr64(const std::span<const std::byte>& in) -> Elf64_Shdr {
 	Elf64_Shdr resultado;
 	resultado.sh_name = to_single<Elf64_Word>(in.subspan<0uz, 4uz>());
 	resultado.sh_type = static_cast<SH_TYPE>(to_single<Elf64_Word>(in.subspan<4uz, 4uz>()));
-	resultado.sh_flags = to_single<Elf64_Xword>(in.subspan<8uz, 8uz>());
+	resultado.sh_flags = static_cast<SHF>(to_single<Elf64_Xword>(in.subspan<8uz, 8uz>()));
 	resultado.sh_addr = to_single<Elf64_Addr>(in.subspan<16uz, 8uz>());
 	resultado.sh_offset = to_single<Elf64_Off>(in.subspan<24uz, 8uz>());
 	resultado.sh_size = to_single<Elf64_Xword>(in.subspan<32uz, 8uz>());
